@@ -1,0 +1,41 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ルミィ｜ミッションを選ぶ</title>
+<style>body{background:#f5f3ff;color:#383354;-webkit-text-size-adjust:100%;font:16px/1.6 "Hiragino Maru Gothic ProN",Meiryo,sans-serif;margin:auto;max-width:1100px;padding:16px}header{padding:24px;border-radius:24px;background:linear-gradient(120deg,#372f6a,#6753ad);color:white}h1{font-size:clamp(21px,4vw,32px);margin:0}button{border:none;color:#49387c;background:#eeeaff;padding:11px 14px;font:bold 15px sans-serif;cursor:pointer;border-radius:16px}nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;background:white;z-index:3;padding:9px;border-radius:18px;box-shadow:0 4px 15px #46346818;margin:12px 0}#copy{color:white;background:#6443b8;margin-left:auto}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px}label{background:white;border:3px solid transparent;border-radius:21px;padding:13px;cursor:pointer;box-shadow:0 3px 9px #49387c10}label:has(:checked){border-color:#7350cd;background:#fefaff}input{width:24px;height:24px;accent-color:#6941c6;float:right}b{color:var(--ink);font-size:18px}h2{color:var(--ink);font-size:21px}h2 button{background:white;margin-left:9px}i{display:block;width:85%;aspect-ratio:1;margin:12px auto;background-repeat:no-repeat;border-radius:10px}strong{font-size:20px;display:block;margin-bottom:6px}textarea{width:100%;box-sizing:border-box;font:16px sans-serif;padding:12px;border:1px solid #aca2d0;border-radius:12px}#notice{color:#49387c;font-weight:bold}#result{scroll-margin-top:140px}p{margin:8px 0}@media(max-width:540px){nav{font-size:14px}button{font-size:13px;padding:10px}i{width:64%}}</style>
+<header>✦　保護者用・採用前の確認　✦<h1>ルミィからの スペシャルミッション！</h1>採用したい絵をタップして、最後に「回答をコピー」を押してください。<br>未チェックは保留です。コピーした回答をチャットに貼り付けてください。選択は自動送信されません。</header>
+<nav><b id=count></b><button id=all>全選択</button><button id=none>全解除</button><button id=copy>回答をコピー</button></nav><div id=cards></div><div id=result><h2>チャットに貼り付ける回答</h2><textarea id=reply rows=4 readonly></textarea><p id=notice></p></div>
+<script>
+const pics=["0.png","1.png","2.png"], data=["くつを そろえよう|みぎと ひだりを ぴったんこ！","おもちゃを おかたづけ|５こ はこに いれよう。","ふくを たたもう|シャツを １まい たたんでみよう。","あしたの ふく|あした きたい ふくを えらぼう。","テーブルを ふこう|ふきんで すみまで きゅっきゅっ。","おさらを はこぼう|かるい おさらを りょうてで そっと。","でんきを けそう|だれも いない へやの スイッチを ぽちっ。","かばんを すっきり|なかを みて、いらない ものを だそう。","ゆびの あいだ|せっけんを つけて ゆびと ゆびを ごしごし。","おやゆび くるくる|せっけんで りょうほうの おやゆびを あらおう。","てくびも ぴかぴか|せっけんで てくびまで あらって ながそう。","つめを みせよう|のびて いないか おとなに みてもらおう。","ハンカチの じゅんび|きれいな ハンカチを １まい えらぼう。","せきの ポーズ|ティッシュが ないときは そでで くちと はなを かくそう。","てを ふこう|あらった てを きれいな タオルで ふこう。","ティッシュの じゅんび|かばんに ティッシュを いれよう。","フラミンゴ|かべに てを ついて かたあしだち。みぎも ひだりも １０びょう。","くまさん|てと ひざを ついて ゆっくり ５ほ すすもう。","ペンギン|つまさきを あげて かかとで ５ほ あるこう。","キリンさん|つまさきで ５びょう たとう。３かい やってみよう。","ねこさん|てと ひざを ついて せなかを まるめて もどそう。５かい。","ひこうき|てを ひろげて かたあしを うしろへ。みぎも ひだりも ５びょう。","にんじゃ|せんの うえを そろり そろり。１０ぽ あるこう。","ぞうさん|てを くんで おはなに しよう。みぎ ひだりに ゆっくり １０かい。","おほしさま|てと あしを おおきく ひろげて １０びょう！","かがみあそび|おうちの ひとの ポーズを ３つ まねしよう。","ひざタッチ|みぎてで ひだりひざ。ひだりてで みぎひざ。かわりばんこに １０かい。","くつしたボール|まるめた くつしたを かごに むかって ３かい なげよう。","たのしかったこと|きょう たのしかったことを ひとつ おしえて。","がんばったこと|きょう がんばったことを ひとつ おしえて。","ありがとう|だれかに「ありがとう」を つたえよう。","あしたの おたのしみ|あした たのしみなことを ひとつ おしえて。"], root=document.querySelector('#cards'), boxes=[], reply=document.querySelector('#reply');
+let saved=[];try{saved=JSON.parse(localStorage.lumiiReview32||'[]')}catch{}
+let idx=0;
+['生活習慣','手洗い・衛生','からだあそび','気持ち・会話'].forEach((title,g)=>{
+const group=document.createElement('div'),code='ABCD'[g],n=[8,8,12,4][g];
+group.style.setProperty('--ink',['#a04820','#007775','#6244b2','#ac3566'][g]);
+group.innerHTML='<h2>'+code+'　'+title+'　'+n+'件<button>まとめて選択</button></h2>'+(g===2?'<p>大人がそばで見守り、すべらない広い場所で。回数と秒数は目安です。難しいときは短くしたり、お休みできます。</p>':'')+'<section></section>';
+root.append(group);
+const local=[];
+for(let j=1;j<=n;j++,idx++){
+let id=code+j, label=document.createElement('label'),[t,s]=data[idx].split('|');
+label.innerHTML='<input type=checkbox value="'+id+'"><b>'+id+'</b><i></i><strong>'+t+'</strong>'+s;
+let el=label.querySelector('i'),box=label.querySelector('input'),k=idx%16,row=k>>2,col=k%4;
+let a=idx<16?0:1,ys=a?[0,320,633,940,1254]:[0,330,650,952,1254],xs=a?[0,311,632,924,1254]:[0,315,616,919,1254];
+if(!a&&row<2)xs=[0,315,615,940,1254];
+if(a&&row===3)xs=[0,315,629,923,1254];
+let x=xs[col],y=ys[row],w=xs[col+1]-x,h=ys[row+1]-y;
+if(idx===26){a=2;x=y=0;w=h=1254}
+el.style.backgroundImage='url('+pics[a]+')';el.style.aspectRatio=w+'/'+h;el.style.backgroundSize=125400/w+'% '+125400/h+'%';el.style.backgroundPosition=(x?100*x/(1254-w):0)+'% '+(y?100*y/(1254-h):0)+'%';
+box.checked=saved.includes(id);boxes.push(box);local.push(box);group.querySelector('section').append(label);
+}
+group.querySelector('button').onclick=()=>set(local,!local.every(b=>b.checked));
+});
+function set(list,on){list.forEach(b=>b.checked=on);update()}
+function update(){document.querySelector('#notice').textContent='';
+const ids=boxes.filter(b=>b.checked).map(b=>b.value);
+document.querySelector('#count').textContent=ids.length+' / 32';
+reply.value=ids.length===32?'32個すべて採用します。':ids.length?'採用するミッションは '+ids.join('、')+' です。残りは保留です。':'今回はすべて保留します。';
+document.querySelectorAll('#cards button').forEach(b=>b.textContent=b.closest('div').querySelector('input:not(:checked)')?'まとめて選択':'まとめて解除');
+try{localStorage.lumiiReview32=JSON.stringify(ids)}catch{}
+}
+root.onchange=update;update();
+document.querySelector('#all').onclick=()=>set(boxes,true);document.querySelector('#none').onclick=()=>set(boxes,false);
+document.querySelector('#copy').onclick=async()=>{document.querySelector('#result').scrollIntoView();reply.select();let ok=false;try{await navigator.clipboard.writeText(reply.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}document.querySelector('#notice').textContent=ok?'コピーしました。チャットに貼り付けてください。':'回答欄を長押ししてコピーしてください。'};
+</script></html>
+
